@@ -50,10 +50,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: HS-02A PRO — Open Edition ${{ github.ref_name }}
+          name: Open-HS-02A-PRO ${{ github.ref_name }}
           generate_release_notes: true
           body: |
-            ## HS-02A PRO — Open Edition (${{ github.ref_name }})
+            ## Open-HS-02A-PRO (${{ github.ref_name }})
 
             Freie Bare-Metal-C-Firmware für den **FNIRSI HS-02A** (`N32G43x`, ARM Cortex-M4F).
 

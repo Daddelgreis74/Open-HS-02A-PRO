@@ -1,8 +1,8 @@
-# hs02a-custom-firmware (`HS-02A PRO — Open Edition`)
+# Open-HS-02A-PRO (`hs02a-custom-firmware`)
 
 Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD soldering iron (`Nationstech N32G43x`, ARM Cortex-M4F, 128 KB Flash) — built from full Ghidra reverse engineering and live hardware verification.
 
-| Boot Splash (`HS-02A PRO`) | Standby (`→ [OK] ←`) | Heating (`248 °C`) |
+| Boot Splash (`Open-HS-02A-PRO`) | Standby (`→ [OK] ←`) | Heating (`248 °C`) |
 | :---: | :---: | :---: |
 | ![Boot Splash](docs/screenshots/01_boot_splash.png) | ![Standby](docs/screenshots/02_standby_ok.png) | ![Heating](docs/screenshots/03_heating_active.png) |
 
@@ -15,7 +15,7 @@ Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD solderi
 ## Features (`v0.6.x`)
 
 - **Smooth Boot Splash & Flicker-Free UI:**
-  - `HS-02A PRO / OPEN EDITION` boot splash with smooth `TIM1_CH3` backlight fade-in (zero white flash or uninitialized GRAM snow).
+  - `Open-HS-02A / PRO EDITION` boot splash with smooth `TIM1_CH3` backlight fade-in (zero white flash or uninitialized GRAM snow).
   - Animated `→ [OK] ←` standby screen with blue `OK` button LED (`PA13`/`PA14`).
   - FNIRSI-style split-panel main screen (large 7-segment live temperature, `°C`/`°F`, cyan power bar, `Set TEMP`, preset boxes `[1][2][3]`, live `DC:` voltage) with dirty-checked rendering for zero flicker.
 - **PID Heater Control & Safety:**
@@ -66,7 +66,7 @@ Detailed reverse-engineering & hardware documentation:
 2. **`v0.1` (Safe Bring-Up):** First bare-metal `.bin` with exact `SystemInit` PLL clock port, `ST7735S` display, buttons, and `KXTJ3`/`MSA311` IMU (`PA8` locked `LOW`).
 3. **`v0.2` – `v0.3`:** `CH224K` USB-PD switching (9–20 V), crosstalk-free `ADC_CH2`/`CH9` (`SAMPT=7` + dummy read), initial PI heater control & settings menu.
 4. **`v0.4`:** FNIRSI-style split-panel UI with 7-segment digits and `[1][2][3]` preset boxes.
-5. **`v0.5` / `v0.5.1`:** Hardware-PWM buzzer (`TIM2_CH1`), `HS-02A PRO` splash with smooth backlight fade-in, animated `→ [OK] ←` standby, button LEDs, red warning triangle, and flicker-free dirty-checked rendering.
+5. **`v0.5` / `v0.5.1`:** Hardware-PWM buzzer (`TIM2_CH1`), `Open-HS-02A-PRO` splash with smooth backlight fade-in, animated `→ [OK] ←` standby, button LEDs, red warning triangle, and flicker-free dirty-checked rendering.
 6. **`v0.6.0` – `v0.6.1`:** Persistent Flash settings on `0x0801F000`, tuned PID controller, and automated GitHub Releases packaging **`hs02a-custom-firmware.zip`**.
 
 ---

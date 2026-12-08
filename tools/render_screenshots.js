@@ -213,10 +213,10 @@ function pad3(n) {
 function renderSplash() {
   const fb = new Framebuffer();
   fb.fillRect(0, 0, LCD_W, LCD_H, COLORS.BLACK);
-  fb.fillRect(16, 12, 128, 2, COLORS.MENU_SEL);
-  fb.fillRect(16, 64, 128, 2, COLORS.MENU_SEL);
-  fb.drawString(20, 22, 'HS-02A PRO', COLORS.DC_CYAN, COLORS.BLACK, 2);
-  fb.drawString(44, 46, 'OPEN EDITION', COLORS.WHITE, COLORS.BLACK, 1);
+  fb.fillRect(10, 12, 140, 2, COLORS.MENU_SEL);
+  fb.fillRect(10, 64, 140, 2, COLORS.MENU_SEL);
+  fb.drawString(14, 22, 'Open-HS-02A', COLORS.DC_CYAN, COLORS.BLACK, 2);
+  fb.drawString(47, 46, 'PRO EDITION', COLORS.WHITE, COLORS.BLACK, 1);
   fb.drawString(128, 70, 'v0.6', COLORS.GRAY, COLORS.BLACK, 1);
   return fb;
 }
@@ -224,7 +224,7 @@ function renderSplash() {
 function renderStandby() {
   const fb = new Framebuffer();
   fb.fillRect(0, 0, LCD_W, LCD_H, COLORS.BLACK);
-  fb.drawString(4, 3, 'HS-02A PRO', COLORS.GRAY, COLORS.BLACK, 1);
+  fb.drawString(4, 3, 'Open-HS-02A', COLORS.GRAY, COLORS.BLACK, 1);
   fb.drawString(86, 3, 'Hold OK:Menu', COLORS.GRAY, COLORS.BLACK, 1);
 
   fb.fillRect(56, 22, 48, 28, COLORS.MENU_SEL);

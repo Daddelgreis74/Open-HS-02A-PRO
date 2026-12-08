@@ -126,10 +126,10 @@ static standby_cache_t s_stby_cache;
 void ui_draw_splash(void)
 {
     st7735_fill_rect(0U, 0U, LCD_WIDTH, LCD_HEIGHT, COLOR_BLACK);
-    st7735_fill_rect(16U, 12U, 128U, 2U, COLOR_MENU_SEL);
-    st7735_fill_rect(16U, 64U, 128U, 2U, COLOR_MENU_SEL);
-    st7735_draw_string(20U, 22U, "HS-02A PRO", COLOR_DC_CYAN, COLOR_BLACK, 2U);
-    st7735_draw_string(44U, 46U, "OPEN EDITION", COLOR_WHITE, COLOR_BLACK, 1U);
+    st7735_fill_rect(10U, 12U, 140U, 2U, COLOR_MENU_SEL);
+    st7735_fill_rect(10U, 64U, 140U, 2U, COLOR_MENU_SEL);
+    st7735_draw_string(14U, 22U, "Open-HS-02A", COLOR_DC_CYAN, COLOR_BLACK, 2U);
+    st7735_draw_string(47U, 46U, "PRO EDITION", COLOR_WHITE, COLOR_BLACK, 1U);
     st7735_draw_string(128U, 70U, "v0.6", COLOR_GRAY, COLOR_BLACK, 1U);
 }
 
@@ -137,7 +137,7 @@ void ui_draw_standby_frame(void)
 {
     s_stby_cache.valid = 0U;
     st7735_fill_rect(0U, 0U, LCD_WIDTH, LCD_HEIGHT, COLOR_BLACK);
-    st7735_draw_string(4U, 3U, "HS-02A PRO", COLOR_GRAY, COLOR_BLACK, 1U);
+    st7735_draw_string(4U, 3U, "Open-HS-02A", COLOR_GRAY, COLOR_BLACK, 1U);
     st7735_draw_string(86U, 3U, "Hold OK:Menu", COLOR_GRAY, COLOR_BLACK, 1U);
 
     /* Centered blue [OK] box */
