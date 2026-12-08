@@ -1,88 +1,89 @@
-# HS-02A PRO — Open Edition (Custom Firmware für FNIRSI HS-02A)
+# hs02a-custom-firmware (`HS-02A PRO — Open Edition`)
 
-Freie Bare-Metal-C-Firmware für den smarten USB-PD-Lötkolben **FNIRSI HS-02A** (`Nationstech N32G43x`, ARM Cortex-M4F, 128 KB Flash) — entstanden durch vollständige Ghidra-Decompilierung und direkte Hardware-Verifizierung.
+Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD soldering iron (`Nationstech N32G43x`, ARM Cortex-M4F, 128 KB Flash) — built from full Ghidra reverse engineering and live hardware verification.
 
-| Erster Hardware-Bring-Up (`v0.1` — Display + Dual-IMU) | Aktueller Boot-Splash (`HS-02A PRO — Open Edition`) |
+| Initial Hardware Bring-Up (`v0.1` — Display + Dual-IMU) | Boot Splash (`HS-02A PRO — Open Edition`) |
 | :---: | :---: |
-| ![Erster Hardware-Bring-Up auf dem HS-02A](docs/images/bringup_v01_imu.jpg) | ![HS-02A PRO Boot-Splash](docs/images/hs02a_pro_splash.png) |
+| ![Initial Hardware Bring-Up on HS-02A](docs/images/bringup_v01_imu.jpg) | ![HS-02A PRO Boot Splash](docs/images/hs02a_pro_splash.png) |
 
 ---
 
-## Features (`v0.6.0`)
+## Features (`v0.6.x`)
 
-- **Flüssiger Boot-Splash & flimmerfreies UI:**
-  - `HS-02A PRO / OPEN EDITION`-Startlogo mit sanftem `TIM1_CH3`-Backlight-Fade-In (ohne weißen Blitz oder uninitialisierte GRAM-Pixel).
-  - Animierter `→ [OK] ←`-Standby-Screen mit blauer `OK`-Tasten-LED (`PA13`/`PA14`).
-  - Split-Panel-Hauptansicht im FNIRSI-Stil (große 7-Segment-Temperaturanzeige, `°C`/`°F`, Cyan-Leistungsbalken, `Set TEMP`, Preset-Boxen `[1][2][3]`, Live-`DC:`-Spannung) mit Dirty-Check-Rendering (kein Flimmern).
-- **PID-Heizregelung & Sicherheit:**
-  - Abgestimmter **PID-Regler** (Derivative-on-Measurement + Anti-Windup) mit spannungsabhängigem Leistungs-Cap.
-  - Vor jedem `ADC_CH2`-Read wird der Heizer (`PA8`) hart abgeschaltet (`2 ms` Settling-Zeit).
-  - **Schutzfunktionen:** `NO TIP`-Erkennung (`ADC >= 4000`), `Low voltage` (`VBUS < 6.0 V`), `OVERTEMP` (`> 465 °C`), Ziel-Limit `450 °C` und aktiver `IWDG`-Watchdog — Fehler erscheinen als rotes Warndreieck mit Warnton.
-- **Dauerhafte Einstellungen im Flash (`0x0801F000`):**
-  - 13-teiliges Einstellungsmenü (`PD Volt`, `Preset 1..3`, `Max Power`, `Sleep Time`, `Sleep Temp`, `Temp Step`, `Brightness`, `Buzzer`, `Hand Mode`, `Unit`, `Exit`).
-  - Alle Änderungen werden beim Verlassen des Menüs auf der reservierten Page **`0x0801F000`** (Magic `0x48533032` + Checksumme) gespeichert.
-  - Die **Werks-Kalibrierung** auf **`0x0801F800`** bleibt **komplett unberührt** und wird nur lesend für die 3-Punkt-Thermoelement-Kennlinie genutzt.
-- **Voll verifizierte Peripherie:**
-  - **ST7735S** `160×80` IPS über Bitbang-SPI (`PA3..PA7`, `PD15` Power, `PD14` `TIM1_CH3` Backlight-PWM)
-  - **Dual-IMU** (`MSA311 @ 0x62` / `KXTJ3 @ 0x0E`) über Bitbang-I²C (`PA9`/`PA10`) für Auto-Sleep & Wake
-  - **USB-PD (`CH224K`)** `9V / 12V / 15V / 20V` über `PB6`/`PB7`
-  - **Hardware-PWM-Buzzer** über `TIM2_CH1` (`PA15`, AF5) + Ready-Beep bei Erreichen der Zieltemperatur
+- **Smooth Boot Splash & Flicker-Free UI:**
+  - `HS-02A PRO / OPEN EDITION` boot splash with smooth `TIM1_CH3` backlight fade-in (zero white flash or uninitialized GRAM snow).
+  - Animated `→ [OK] ←` standby screen with blue `OK` button LED (`PA13`/`PA14`).
+  - FNIRSI-style split-panel main screen (large 7-segment live temperature, `°C`/`°F`, cyan power bar, `Set TEMP`, preset boxes `[1][2][3]`, live `DC:` voltage) with dirty-checked rendering for zero flicker.
+- **PID Heater Control & Safety:**
+  - Tuned **PID controller** (derivative-on-measurement + anti-windup) with VBUS-dependent power capping.
+  - Heater (`PA8`) is hard-switched OFF with a `2 ms` settling delay before every `ADC_CH2` thermocouple read.
+  - **Hardware protections:** `NO TIP` detection (`ADC >= 4000`), `Low voltage` (`VBUS < 6.0 V`), `OVERTEMP` (`> 465 °C`), `450 °C` setpoint cap, and active `IWDG` watchdog — faults show a red warning triangle with alert beeps.
+- **Persistent Settings in Flash (`0x0801F000`):**
+  - 13-item Settings Menu (`PD Volt`, `Preset 1..3`, `Max Power`, `Sleep Time`, `Sleep Temp`, `Temp Step`, `Brightness`, `Buzzer`, `Hand Mode`, `Unit`, `Exit`).
+  - Changes are automatically saved to the dedicated Flash page **`0x0801F000`** (Magic `0x48533032` + checksum) when exiting the menu.
+  - **Factory calibration** on **`0x0801F800`** is **never modified** and is read-only for the 3-point thermocouple calibration curve.
+- **Fully Verified Peripherals:**
+  - **ST7735S** `160×80` IPS via bitbang SPI (`PA3..PA7`, `PD15` power, `PD14` `TIM1_CH3` backlight PWM)
+  - **Dual-IMU** (`MSA311 @ 0x62` / `KXTJ3 @ 0x0E`) via bitbang I²C (`PA9`/`PA10`) for auto-sleep & wake
+  - **USB-PD (`CH224K`)** `9V / 12V / 15V / 20V` via `PB6`/`PB7`
+  - **Hardware-PWM Buzzer** via `TIM2_CH1` (`PA15`, AF5) + Ready-Beep when reaching target temperature
 
 ---
 
-## Tastenbelegung
+## Button Controls
 
-| Aktion | Funktion |
+| Action | Function |
 | :--- | :--- |
-| **`OK` (kurz)** | Standby ↔ Heizen umschalten / Fehler-Screen zurücksetzen |
-| **`OK` (lang, ~0,7 s)** | Einstellungsmenü öffnen / schließen (speichert bei Änderungen automatisch in den Flash) |
-| **`(-)` / `(+)` (kurz)** | Zieltemperatur um `Temp Step` verringern / erhöhen *(passt sich im Left-Hand-Mode automatisch an)* |
-| **`(-)` + `(+)` gleichzeitig** *oder* **`(+)` (~0,5 s) halten** | Durch die 3 Speicherplätze **`[1] → [2] → [3]`** wechseln |
+| **`OK` (short press)** | Toggle Standby ↔ Heating / Dismiss fault screen |
+| **`OK` (long press, ~0.7 s)** | Open / close Settings Menu (auto-saves modified settings to Flash) |
+| **`(-)` / `(+)` (short press)** | Decrease / increase target temperature by `Temp Step` *(auto-swaps in Left-Hand Mode)* |
+| **`(-)` + `(+)` together** *or* **hold `(+)` (~0.5 s)** | Cycle through the 3 presets **`[1] → [2] → [3]`** |
 
 ---
 
-## Speicherlayout & Pinout
+## Memory Layout & Hardware Reference
 
-| Bereich | Adresse | Größe | Verwendung |
+| Region | Address Range | Size | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Bootloader** | `0x08000000 .. 0x080057FF` | 22 KB | Originaler FNIRSI USB-MSC-Bootloader (unberührt) |
-| **Custom-Firmware** | `0x08005800 .. 0x0801EFFF` | 102 KB | Diese Firmware (`SCB->VTOR = 0x08005800`, `_estack = 0x20002000`) |
-| **Custom-Settings** | `0x0801F000 .. 0x0801F7FF` | 2 KB | Persistente Benutzereinstellungen |
-| **Werks-Kalibrierung** | `0x0801F800 .. 0x0801FFFF` | 2 KB | Originale 3-Punkt-Kalibrierung (`140 / 240 / 340 °C`, nur lesend) |
+| **Bootloader** | `0x08000000 .. 0x080057FF` | 22 KB | Stock FNIRSI USB-MSC Bootloader (untouched) |
+| **Custom Firmware** | `0x08005800 .. 0x0801EFFF` | 102 KB | `hs02a-custom-firmware` (`SCB->VTOR = 0x08005800`, `_estack = 0x20002000`) |
+| **Custom Settings** | `0x0801F000 .. 0x0801F7FF` | 2 KB | Persistent user settings |
+| **Factory Calibration** | `0x0801F800 .. 0x0801FFFF` | 2 KB | Original 3-point calibration (`140 / 240 / 340 °C`, read-only) |
 
-Weiterführende technische Dokumentation aus dem Reverse Engineering:
-- [docs/HARDWARE_REFERENCE.md](docs/HARDWARE_REFERENCE.md) — Vollständiges GPIO-Pinout, Display-Init, `CH224K`-Wahrheitstabelle & ADC/Heizer-Details
-- [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md) — Ghidra-12.1.4-Decompilierungsübersicht (`231` Funktionen aus `V2.2.4` vs. `V2.1.1`)
-
----
-
-## Entstehungsgeschichte (Meilensteine)
-
-1. **Ghidra 12.1.4 Reverse Engineering:** Komplette Decompilierung von `APP_HS_02A_V2.2.4_261105.bin` (231 Funktionen, 0 Fehler) und Vergleich gegen `V2.1.1`.
-2. **`v0.1` (Safe Bring-Up):** Erstes eigenes `.bin` mit exakter `SystemInit`-Clock-Portierung, `ST7735S`-Display, Tasten und `KXTJ3`/`MSA311`-IMU (`PA8` hart auf `LOW`).
-3. **`v0.2` – `v0.3`:** `CH224K` USB-PD-Umschaltung (9–20 V), `ADC_CH2`/`CH9` ohne Crosstalk (`SAMPT=7` + Dummy-Read), erster PI-Heizregler & Einstellungsmenü.
-4. **`v0.4`:** Split-Panel-UI im FNIRSI-Stil mit 7-Segment-Ziffern und `[1][2][3]`-Speicherplätzen.
-5. **`v0.5` / `v0.5.1`:** Hardware-PWM-Buzzer (`TIM2_CH1`), `HS-02A PRO`-Splash mit sanftem Backlight-Fade-In, animierter `→ [OK] ←`-Standby, Tasten-LEDs, rotes Warndreieck und flimmerfreies Dirty-Check-Rendering.
-6. **`v0.6.0`:** Persistentes Flash-Speichern auf `0x0801F000`, abgestimmter PID-Regler und GitHub-Actions-CI/Release-Pipeline.
+Detailed reverse-engineering & hardware documentation:
+- [docs/HARDWARE_REFERENCE.md](docs/HARDWARE_REFERENCE.md) — Complete GPIO pinout, ST7735S init sequence, `CH224K` truth table & ADC/heater details
+- [docs/REVERSE_ENGINEERING.md](docs/REVERSE_ENGINEERING.md) — Ghidra 12.1.4 decompilation overview (`231` functions from `V2.2.4` vs. `V2.1.1`)
 
 ---
 
-## Bauen & Flashen
+## Creation Milestones
 
-### Lokal bauen (Windows / Linux)
+1. **Ghidra 12.1.4 Reverse Engineering:** Full decompilation of `APP_HS_02A_V2.2.4_261105.bin` (231 functions, 0 failed) and comparison against `V2.1.1`.
+2. **`v0.1` (Safe Bring-Up):** First bare-metal `.bin` with exact `SystemInit` PLL clock port, `ST7735S` display, buttons, and `KXTJ3`/`MSA311` IMU (`PA8` locked `LOW`).
+3. **`v0.2` – `v0.3`:** `CH224K` USB-PD switching (9–20 V), crosstalk-free `ADC_CH2`/`CH9` (`SAMPT=7` + dummy read), initial PI heater control & settings menu.
+4. **`v0.4`:** FNIRSI-style split-panel UI with 7-segment digits and `[1][2][3]` preset boxes.
+5. **`v0.5` / `v0.5.1`:** Hardware-PWM buzzer (`TIM2_CH1`), `HS-02A PRO` splash with smooth backlight fade-in, animated `→ [OK] ←` standby, button LEDs, red warning triangle, and flicker-free dirty-checked rendering.
+6. **`v0.6.0` – `v0.6.1`:** Persistent Flash settings on `0x0801F000`, tuned PID controller, and automated GitHub Releases packaging **`hs02a-custom-firmware.zip`**.
 
-Benötigt `arm-none-eabi-gcc` und `Node.js` (für [tools/pack_firmware.js](tools/pack_firmware.js)):
+---
+
+## Download, Flashing & Building
+
+### Flash Prebuilt Release (`hs02a-custom-firmware.zip`)
+
+1. Download **`hs02a-custom-firmware.zip`** (or `APP_HS_02A_CUSTOM.bin`) from the [GitHub Releases](../../releases) page and extract it.
+2. Power off the HS-02A and disconnect USB-C.
+3. Hold the **OK** button and connect to your PC via a USB-C data cable (`BOOTLOADER` drive appears).
+4. Copy `APP_HS_02A_CUSTOM.bin` to the root of the `BOOTLOADER` drive.
+5. **Revert to Stock Firmware:** Enter the same `BOOTLOADER` mode and copy `APP_HS_02A_V2.2.4_261105.bin` onto `BOOTLOADER` (the 22 KB bootloader and `0x0801F800` factory calibration remain untouched).
+
+### Build Locally (Windows / Linux)
+
+Requires `arm-none-eabi-gcc` and `Node.js` (for [tools/pack_firmware.js](tools/pack_firmware.js)):
 
 ```powershell
 .\build.ps1
 ```
-*(Unter Linux/CI alternativ `make`.)*
+*(Or `make` on Linux / CI.)*
 
-Erzeugt `build/APP_HS_02A_CUSTOM.bin` inkl. 16-Byte-FNIRSI-Container-Header (`"bin\0"` + Payload-Länge). Bei jedem Git-Tag `v*` baut [build.yml](.github/workflows/build.yml) das fertige Binary automatisch als GitHub-Release.
-
-### Flashen & Zurücksetzen auf Original-Firmware
-
-1. Gerät ausschalten und Stromversorgung trennen.
-2. **OK-Taste** gedrückt halten und per USB-C-Datenkabel mit dem PC verbinden (`BOOTLOADER`-Laufwerk erscheint).
-3. `APP_HS_02A_CUSTOM.bin` ins Stammverzeichnis von `BOOTLOADER` kopieren.
-4. **Zurück zur Original-Firmware:** Gleichen Bootloader-Modus starten und `APP_HS_02A_V2.2.4_261105.bin` auf `BOOTLOADER` kopieren (der 22-KB-Bootloader `0x08000000..0x080057FF` und die Werkskalibrierung `0x0801F800` bleiben unberührt).
+Outputs `build/APP_HS_02A_CUSTOM.bin` with the 16-byte FNIRSI container header (`"bin\0"` + payload length). Every `v*` tag automatically builds and publishes `hs02a-custom-firmware.zip` via [build.yml](.github/workflows/build.yml).
