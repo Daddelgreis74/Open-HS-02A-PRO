@@ -1,4 +1,4 @@
-name: Build HS-02A Custom Firmware
+name: Build Open-HS-02A-PRO
 
 on:
   push:
@@ -34,15 +34,15 @@ jobs:
           cp README.md build/release_pkg/
           cp docs/HARDWARE_REFERENCE.md build/release_pkg/docs/
           cp docs/REVERSE_ENGINEERING.md build/release_pkg/docs/
-          (cd build/release_pkg && zip -r ../hs02a-custom-firmware.zip .)
-          (cd build && sha256sum hs02a-custom-firmware.zip APP_HS_02A_CUSTOM.bin > SHA256SUMS.txt)
+          (cd build/release_pkg && zip -r ../Open-HS-02A-PRO.zip .)
+          (cd build && sha256sum Open-HS-02A-PRO.zip APP_HS_02A_CUSTOM.bin > SHA256SUMS.txt)
 
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hs02a-custom-firmware
+          name: Open-HS-02A-PRO
           path: |
-            build/hs02a-custom-firmware.zip
+            build/Open-HS-02A-PRO.zip
             build/APP_HS_02A_CUSTOM.bin
             build/SHA256SUMS.txt
 
@@ -55,15 +55,15 @@ jobs:
           body: |
             ## Open-HS-02A-PRO (${{ github.ref_name }})
 
-            Freie Bare-Metal-C-Firmware für den **FNIRSI HS-02A** (`N32G43x`, ARM Cortex-M4F).
+            Open-source bare-metal C firmware for the **FNIRSI HS-02A** (`N32G43x`, ARM Cortex-M4F).
 
-            ### Installation / Flashen
-            1. Gerät ausschalten und vom USB-C-Kabel trennen.
-            2. **OK-Taste** gedrückt halten und per USB-C-Datenkabel mit dem PC verbinden (`BOOTLOADER`-Laufwerk erscheint).
-            3. `APP_HS_02A_CUSTOM.bin` (enthalten in `hs02a-custom-firmware.zip`) ins Stammverzeichnis von `BOOTLOADER` kopieren.
+            ### Installation / Flashing
+            1. Power off the HS-02A and disconnect USB-C.
+            2. Hold the **OK** button and connect to your PC via a USB-C data cable (`BOOTLOADER` drive appears).
+            3. Copy `APP_HS_02A_CUSTOM.bin` (inside `Open-HS-02A-PRO.zip`) to the root of the `BOOTLOADER` drive.
 
-            > **Hinweis:** Der originale 22-KB-Bootloader (`0x08000000..0x080057FF`) und die Werkskalibrierung (`0x0801F800`) bleiben komplett unberührt.
+            > **Note:** The stock 22 KB bootloader (`0x08000000..0x080057FF`) and factory calibration (`0x0801F800`) remain completely untouched.
           files: |
-            build/hs02a-custom-firmware.zip
+            build/Open-HS-02A-PRO.zip
             build/APP_HS_02A_CUSTOM.bin
             build/SHA256SUMS.txt

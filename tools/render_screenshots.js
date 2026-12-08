@@ -217,7 +217,7 @@ function renderSplash() {
   fb.fillRect(10, 64, 140, 2, COLORS.MENU_SEL);
   fb.drawString(14, 22, 'Open-HS-02A', COLORS.DC_CYAN, COLORS.BLACK, 2);
   fb.drawString(47, 46, 'PRO EDITION', COLORS.WHITE, COLORS.BLACK, 1);
-  fb.drawString(128, 70, 'v0.6', COLORS.GRAY, COLORS.BLACK, 1);
+  fb.drawString(128, 70, 'v1.0', COLORS.GRAY, COLORS.BLACK, 1);
   return fb;
 }
 

@@ -130,7 +130,7 @@ void ui_draw_splash(void)
     st7735_fill_rect(10U, 64U, 140U, 2U, COLOR_MENU_SEL);
     st7735_draw_string(14U, 22U, "Open-HS-02A", COLOR_DC_CYAN, COLOR_BLACK, 2U);
     st7735_draw_string(47U, 46U, "PRO EDITION", COLOR_WHITE, COLOR_BLACK, 1U);
-    st7735_draw_string(128U, 70U, "v0.6", COLOR_GRAY, COLOR_BLACK, 1U);
+    st7735_draw_string(128U, 70U, "v1.0", COLOR_GRAY, COLOR_BLACK, 1U);
 }
 
 void ui_draw_standby_frame(void)

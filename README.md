@@ -1,4 +1,4 @@
-# Open-HS-02A-PRO (`hs02a-custom-firmware`)
+# Open-HS-02A-PRO
 
 Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD soldering iron (`Nationstech N32G43x`, ARM Cortex-M4F, 128 KB Flash) — built from full Ghidra reverse engineering and live hardware verification.
 
@@ -12,7 +12,7 @@ Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD solderi
 
 ---
 
-## Features (`v0.6.x`)
+## Features (`v1.0.0`)
 
 - **Smooth Boot Splash & Flicker-Free UI:**
   - `Open-HS-02A / PRO EDITION` boot splash with smooth `TIM1_CH3` backlight fade-in (zero white flash or uninitialized GRAM snow).
@@ -50,7 +50,7 @@ Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD solderi
 | Region | Address Range | Size | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Bootloader** | `0x08000000 .. 0x080057FF` | 22 KB | Stock FNIRSI USB-MSC Bootloader (untouched) |
-| **Custom Firmware** | `0x08005800 .. 0x0801EFFF` | 102 KB | `hs02a-custom-firmware` (`SCB->VTOR = 0x08005800`, `_estack = 0x20002000`) |
+| **Custom Firmware** | `0x08005800 .. 0x0801EFFF` | 102 KB | `Open-HS-02A-PRO` (`SCB->VTOR = 0x08005800`, `_estack = 0x20002000`) |
 | **Custom Settings** | `0x0801F000 .. 0x0801F7FF` | 2 KB | Persistent user settings |
 | **Factory Calibration** | `0x0801F800 .. 0x0801FFFF` | 2 KB | Original 3-point calibration (`140 / 240 / 340 °C`, read-only) |
 
@@ -67,15 +67,15 @@ Detailed reverse-engineering & hardware documentation:
 3. **`v0.2` – `v0.3`:** `CH224K` USB-PD switching (9–20 V), crosstalk-free `ADC_CH2`/`CH9` (`SAMPT=7` + dummy read), initial PI heater control & settings menu.
 4. **`v0.4`:** FNIRSI-style split-panel UI with 7-segment digits and `[1][2][3]` preset boxes.
 5. **`v0.5` / `v0.5.1`:** Hardware-PWM buzzer (`TIM2_CH1`), `Open-HS-02A-PRO` splash with smooth backlight fade-in, animated `→ [OK] ←` standby, button LEDs, red warning triangle, and flicker-free dirty-checked rendering.
-6. **`v0.6.0` – `v0.6.1`:** Persistent Flash settings on `0x0801F000`, tuned PID controller, and automated GitHub Releases packaging **`hs02a-custom-firmware.zip`**.
+6. **`v0.6.0` – `v1.0.0`:** Persistent Flash settings on `0x0801F000`, tuned PID controller, automated GitHub Releases packaging **`Open-HS-02A-PRO.zip`**, and official `v1.0.0` release.
 
 ---
 
 ## Download, Flashing & Building
 
-### Flash Prebuilt Release (`hs02a-custom-firmware.zip`)
+### Flash Prebuilt Release (`Open-HS-02A-PRO.zip`)
 
-1. Download **`hs02a-custom-firmware.zip`** (or `APP_HS_02A_CUSTOM.bin`) from the [GitHub Releases](../../releases) page and extract it.
+1. Download **`Open-HS-02A-PRO.zip`** (or `APP_HS_02A_CUSTOM.bin`) from the [GitHub Releases](../../releases) page and extract it.
 2. Power off the HS-02A and disconnect USB-C.
 3. Hold the **OK** button and connect to your PC via a USB-C data cable (`BOOTLOADER` drive appears).
 4. Copy `APP_HS_02A_CUSTOM.bin` to the root of the `BOOTLOADER` drive.
@@ -90,4 +90,4 @@ Requires `arm-none-eabi-gcc` and `Node.js` (for [tools/pack_firmware.js](tools/p
 ```
 *(Or `make` on Linux / CI.)*
 
-Outputs `build/APP_HS_02A_CUSTOM.bin` with the 16-byte FNIRSI container header (`"bin\0"` + payload length). Every `v*` tag automatically builds and publishes `hs02a-custom-firmware.zip` via [build.yml](.github/workflows/build.yml).
+Outputs `build/APP_HS_02A_CUSTOM.bin` with the 16-byte FNIRSI container header (`"bin\0"` + payload length). Every `v*` tag automatically builds and publishes `Open-HS-02A-PRO.zip` via [build.yml](.github/workflows/build.yml).
