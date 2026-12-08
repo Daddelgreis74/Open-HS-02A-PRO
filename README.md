@@ -2,9 +2,13 @@
 
 Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD soldering iron (`Nationstech N32G43x`, ARM Cortex-M4F, 128 KB Flash) — built from full Ghidra reverse engineering and live hardware verification.
 
-| Initial Hardware Bring-Up (`v0.1` — Display + Dual-IMU) | Boot Splash (`HS-02A PRO — Open Edition`) |
-| :---: | :---: |
-| ![Initial Hardware Bring-Up on HS-02A](docs/images/bringup_v01_imu.jpg) | ![HS-02A PRO Boot Splash](docs/images/hs02a_pro_splash.png) |
+| Boot Splash (`HS-02A PRO`) | Standby (`→ [OK] ←`) | Heating (`248 °C`) |
+| :---: | :---: | :---: |
+| ![Boot Splash](docs/screenshots/01_boot_splash.png) | ![Standby](docs/screenshots/02_standby_ok.png) | ![Heating](docs/screenshots/03_heating_active.png) |
+
+| Ready (`330 °C`) | Settings Menu | Fault (`Low voltage`) |
+| :---: | :---: | :---: |
+| ![Ready](docs/screenshots/04_ready_stable.png) | ![Settings](docs/screenshots/05_settings_menu.png) | ![Fault](docs/screenshots/06_fault_low_voltage.png) |
 
 ---
 

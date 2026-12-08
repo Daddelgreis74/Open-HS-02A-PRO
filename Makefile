@@ -9,7 +9,10 @@ LDFLAGS := -nostdlib -Wl,--gc-sections -Tlinker/n32g43x_app.ld
 SRCS := src/startup.c src/st7735s.c src/imu.c src/adc.c src/hardware.c src/flash_cfg.c src/ui.c src/main.c
 OBJS := $(patsubst src/%.c,build/%.o,$(SRCS))
 
-all: build/APP_HS_02A_CUSTOM.bin
+all: build/APP_HS_02A_CUSTOM.bin screenshots
+
+screenshots:
+	node tools/render_screenshots.js
 
 build/%.o: src/%.c
 	@mkdir -p build

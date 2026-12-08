@@ -56,3 +56,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Objcopy failed' }
 & $Size $Elf
 node (Join-Path $Root 'tools\pack_firmware.js') $RawBin $PackedBin
 if ($LASTEXITCODE -ne 0) { throw 'Packer failed' }
+
+node (Join-Path $Root 'tools\render_screenshots.js')
+if ($LASTEXITCODE -ne 0) { throw 'Screenshot renderer failed' }
