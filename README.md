@@ -6,31 +6,39 @@ Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD solderi
 | :---: | :---: | :---: |
 | ![Boot Splash](docs/screenshots/01_boot_splash.png) | ![Standby](docs/screenshots/02_standby_ok.png) | ![Heating](docs/screenshots/03_heating_active.png) |
 
-| Ready (`330 °C`) | Settings Menu | Fault (`Low voltage`) |
+| Ready (`330 °C`) | Live Temp/Power Graph | Nordic Ice Theme |
 | :---: | :---: | :---: |
-| ![Ready](docs/screenshots/04_ready_stable.png) | ![Settings](docs/screenshots/05_settings_menu.png) | ![Fault](docs/screenshots/06_fault_low_voltage.png) |
+| ![Ready](docs/screenshots/04_ready_stable.png) | ![Live Graph](docs/screenshots/07_live_graph.png) | ![Nordic Ice](docs/screenshots/08_nordic_ice_theme.png) |
+
+| Settings Menu | Fault (`Low voltage`) |
+| :---: | :---: |
+| ![Settings](docs/screenshots/05_settings_menu.png) | ![Fault](docs/screenshots/06_fault_low_voltage.png) |
 
 ---
 
-## Features (`v1.0.0`)
+## Features (`v1.1.0`)
 
 - **Smooth Boot Splash & Flicker-Free UI:**
   - `Open-HS-02A / PRO EDITION` boot splash with smooth `TIM1_CH3` backlight fade-in (zero white flash or uninitialized GRAM snow).
   - Animated `→ [OK] ←` standby screen with blue `OK` button LED (`PA13`/`PA14`).
-  - FNIRSI-style split-panel main screen (large 7-segment live temperature, `°C`/`°F`, cyan power bar, `Set TEMP`, preset boxes `[1][2][3]`, live `DC:` voltage) with dirty-checked rendering for zero flicker.
-- **PID Heater Control & Safety:**
+  - FNIRSI-style split-panel main screen (7-segment live temperature, `°C`/`°F`, real-time **Watt** readout `W`, cyan power bar, `Set TEMP`, preset boxes `[1][2][3]`, live `DC:` voltage) with dirty-checked rendering for zero flicker.
+  - **Live Temperature & Power Graph View:** Hold `(-)` while heating/sleeping to toggle a real-time 78-sample curve of tip temperature and heater duty.
+  - **3 Color Themes:** *Classic*, *Nordic Ice*, and *Cyber Amber* selectable in Settings.
+- **PID Heater Control, Boost & Safety:**
   - Tuned **PID controller** (derivative-on-measurement + anti-windup) with VBUS-dependent power capping.
+  - **Boost Mode:** Hold `(+)` while heating for a 30-second `+20..+50 °C` boost (`BST 30s`).
+  - **IMU Freefall Protection:** Cuts heater immediately (`FREEFALL`) if `< 0.30 g` is detected for 150 ms.
   - Heater (`PA8`) is hard-switched OFF with a `2 ms` settling delay before every `ADC_CH2` thermocouple read.
-  - **Hardware protections:** `NO TIP` detection (`ADC >= 4000`), `Low voltage` (`VBUS < 6.0 V`), `OVERTEMP` (`> 465 °C`), `450 °C` setpoint cap, and active `IWDG` watchdog — faults show a red warning triangle with alert beeps.
-- **Persistent Settings in Flash (`0x0801F000`):**
-  - 13-item Settings Menu (`PD Volt`, `Preset 1..3`, `Max Power`, `Sleep Time`, `Sleep Temp`, `Temp Step`, `Brightness`, `Buzzer`, `Hand Mode`, `Unit`, `Exit`).
-  - Changes are automatically saved to the dedicated Flash page **`0x0801F000`** (Magic `0x48533032` + checksum) when exiting the menu.
+  - **Hardware protections:** `NO TIP` (`ADC >= 4000`), `Low voltage` (`VBUS < 6.0 V`), `OVERTEMP` (`> 465 °C`), `450 °C` cap, and `IWDG` watchdog.
+- **Tip Profiles & Persistent Flash Storage (`0x0801F000`):**
+  - 18-item Settings Menu including **4 Tip Profiles (`K`, `I`, `BC2`, `B2`)** with per-tip calibration offsets (`-50..+50 °C`).
+  - Changes are automatically saved to the dedicated Flash page **`0x0801F000`** (`CFG_VERSION = 2`, Magic `0x48533032` + checksum) when exiting the menu.
   - **Factory calibration** on **`0x0801F800`** is **never modified** and is read-only for the 3-point thermocouple calibration curve.
-- **Fully Verified Peripherals:**
+- **Multi-Tone Buzzer & Verified Peripherals:**
+  - **Hardware-PWM Buzzer** (`TIM2_CH1` on `PA15`, AF5) with multi-tone chimes for Boot, Ready, Boost, Warning, and Save.
   - **ST7735S** `160×80` IPS via bitbang SPI (`PA3..PA7`, `PD15` power, `PD14` `TIM1_CH3` backlight PWM)
-  - **Dual-IMU** (`MSA311 @ 0x62` / `KXTJ3 @ 0x0E`) via bitbang I²C (`PA9`/`PA10`) for auto-sleep & wake
+  - **Dual-IMU** (`MSA311 @ 0x62` / `KXTJ3 @ 0x0E`) via bitbang I²C (`PA9`/`PA10`) for auto-sleep, wake & freefall
   - **USB-PD (`CH224K`)** `9V / 12V / 15V / 20V` via `PB6`/`PB7`
-  - **Hardware-PWM Buzzer** via `TIM2_CH1` (`PA15`, AF5) + Ready-Beep when reaching target temperature
 
 ---
 
@@ -41,7 +49,9 @@ Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD solderi
 | **`OK` (short press)** | Toggle Standby ↔ Heating / Dismiss fault screen |
 | **`OK` (long press, ~0.7 s)** | Open / close Settings Menu (auto-saves modified settings to Flash) |
 | **`(-)` / `(+)` (short press)** | Decrease / increase target temperature by `Temp Step` *(auto-swaps in Left-Hand Mode)* |
-| **`(-)` + `(+)` together** *or* **hold `(+)` (~0.5 s)** | Cycle through the 3 presets **`[1] → [2] → [3]`** |
+| **Hold `(+)` (~0.5 s) while Heating** | Toggle **30 s Boost Mode** (`+Boost °C`) |
+| **Hold `(-)` (~0.5 s) while Heating/Sleep** | Toggle **Live Temp/Power Graph View** |
+| **`(-)` + `(+)` together** *(or hold `(+)` in Standby)* | Cycle through the 3 presets **`[1] → [2] → [3]`** |
 
 ---
 

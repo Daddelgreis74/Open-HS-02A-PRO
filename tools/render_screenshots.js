@@ -33,6 +33,19 @@ const COLORS = {
   DC_CYAN:    0x76DF,
 };
 
+const THEMES = {
+  classic: {
+    panel: COLORS.PANEL, border: COLORS.BORDER, pwrBg: COLORS.PWR_BG, pwrFg: COLORS.PWR_FG,
+    presetAct: COLORS.PRESET_ACT, menuSel: COLORS.MENU_SEL, menuBdr: COLORS.MENU_BDR,
+    valGreen: COLORS.VAL_GREEN, accent: COLORS.DC_CYAN,
+  },
+  ice: {
+    panel: 0x1947, border: 0x3C99, pwrBg: 0x098A, pwrFg: 0x36FF,
+    presetAct: 0x03B7, menuSel: 0x02F7, menuBdr: 0x7F7F,
+    valGreen: 0x5FFC, accent: 0x7FFF,
+  },
+};
+
 function loadFont5x7() {
   const src = fs.readFileSync(path.join(ROOT, 'include', 'font5x7.h'), 'utf8');
   const glyphs = [];
@@ -217,7 +230,7 @@ function renderSplash() {
   fb.fillRect(10, 64, 140, 2, COLORS.MENU_SEL);
   fb.drawString(14, 22, 'Open-HS-02A', COLORS.DC_CYAN, COLORS.BLACK, 2);
   fb.drawString(47, 46, 'PRO EDITION', COLORS.WHITE, COLORS.BLACK, 1);
-  fb.drawString(128, 70, 'v1.0', COLORS.GRAY, COLORS.BLACK, 1);
+  fb.drawString(128, 70, 'v1.1', COLORS.GRAY, COLORS.BLACK, 1);
   return fb;
 }
 
@@ -256,25 +269,26 @@ function renderStandby() {
   return fb;
 }
 
-function renderMain({ stateLabel, stateColor, tempC, targetC, duty, presetActiveIdx, vbusStr }) {
+function renderMain({ stateLabel, stateColor, tempC, targetC, duty, presetActiveIdx, vbusStr, watts, theme = THEMES.classic }) {
   const fb = new Framebuffer();
   fb.fillRect(0, 0, 100, 60, COLORS.BLACK);
-  fb.drawRect(0, 0, 100, 60, COLORS.BORDER);
-  fb.fillRect(0, 60, 100, 20, COLORS.PWR_BG);
-  fb.drawRect(0, 60, 100, 20, COLORS.BORDER);
+  fb.drawRect(0, 0, 100, 60, theme.border);
+  fb.fillRect(0, 60, 100, 20, theme.pwrBg);
+  fb.drawRect(0, 60, 100, 20, theme.border);
 
-  fb.fillRect(100, 0, 60, 40, COLORS.PANEL);
-  fb.drawRect(100, 0, 60, 40, COLORS.BORDER);
-  fb.drawString(103, 4, 'Set TEMP:', COLORS.WHITE, COLORS.PANEL, 1);
+  fb.fillRect(100, 0, 60, 40, theme.panel);
+  fb.drawRect(100, 0, 60, 40, theme.border);
+  fb.drawString(103, 4, 'Set TEMP:', COLORS.WHITE, theme.panel, 1);
 
-  fb.fillRect(100, 40, 60, 20, COLORS.PANEL);
-  fb.drawRect(100, 40, 60, 20, COLORS.BORDER);
+  fb.fillRect(100, 40, 60, 20, theme.panel);
+  fb.drawRect(100, 40, 60, 20, theme.border);
 
-  fb.fillRect(100, 60, 60, 20, COLORS.PANEL);
-  fb.drawRect(100, 60, 60, 20, COLORS.BORDER);
-  fb.drawString(103, 66, 'DC:', COLORS.WHITE, COLORS.PANEL, 1);
+  fb.fillRect(100, 60, 60, 20, theme.panel);
+  fb.drawRect(100, 60, 60, 20, theme.border);
+  fb.drawString(103, 66, 'DC:', COLORS.WHITE, theme.panel, 1);
 
   fb.drawString(4, 4, stateLabel, stateColor, COLORS.BLACK, 1);
+  fb.drawString(72, 4, pad3(watts) + 'W', theme.accent, COLORS.BLACK, 1);
 
   const tStr = pad3(tempC);
   let dcol = COLORS.WHITE;
@@ -286,21 +300,53 @@ function renderMain({ stateLabel, stateColor, tempC, targetC, duty, presetActive
   drawDegUnit(fb, 81, 34, 'C', COLORS.WHITE, COLORS.BLACK);
 
   const pw = Math.floor((duty * 96) / 100);
-  if (pw > 0) fb.fillRect(2, 62, pw, 16, COLORS.PWR_FG);
+  if (pw > 0) fb.fillRect(2, 62, pw, 16, theme.pwrFg);
 
-  fb.drawString(105, 18, pad3(targetC), COLORS.WHITE, COLORS.PANEL, 2);
-  fb.drawChar(145, 24, 'C', COLORS.WHITE, COLORS.PANEL, 1);
+  fb.drawString(105, 18, pad3(targetC), COLORS.WHITE, theme.panel, 2);
+  fb.drawChar(145, 24, 'C', COLORS.WHITE, theme.panel, 1);
 
   for (let i = 0; i < 3; i++) {
     const bx = 103 + i * 19;
     const act = (i === presetActiveIdx);
-    const fill = act ? COLORS.PRESET_ACT : COLORS.PANEL;
+    const fill = act ? theme.presetAct : theme.panel;
     fb.fillRect(bx, 42, 17, 16, fill);
-    fb.drawRect(bx, 42, 17, 16, COLORS.BORDER);
+    fb.drawRect(bx, 42, 17, 16, theme.border);
     fb.drawString(bx + 6, 46, String(i + 1), COLORS.WHITE, fill, 1);
   }
 
-  fb.drawString(124, 66, vbusStr, COLORS.DC_CYAN, COLORS.PANEL, 1);
+  fb.drawString(124, 66, vbusStr, theme.accent, theme.panel, 1);
+  return fb;
+}
+
+function renderLiveGraph() {
+  const th = THEMES.classic;
+  const fb = new Framebuffer();
+  fb.fillRect(0, 0, LCD_W, LCD_H, COLORS.BLACK);
+  fb.fillRect(0, 0, LCD_W, 15, th.panel);
+  fb.drawRect(0, 16, LCD_W, 64, th.border);
+
+  fb.drawString(3, 4, '330C', COLORS.WHITE, th.panel, 1);
+  fb.drawString(34, 4, 'S:330', COLORS.VAL_GREEN, th.panel, 1);
+  fb.drawString(74, 4, ' 18W', th.accent, th.panel, 1);
+  fb.drawString(124, 4, '20.0V', th.accent, th.panel, 1);
+
+  const targetC = 330;
+  const ySp = Math.floor(76 - (targetC * 58) / 450);
+
+  for (let i = 0; i < 78; i++) {
+    const x = 2 + i * 2;
+    const p = i / 77;
+    const temp = Math.round(35 + 295 * (1 - Math.exp(-4.5 * p)));
+    const duty = Math.max(18, Math.round(55 - 37 * Math.min(1, p * 1.4)));
+
+    const ph = Math.floor((duty * 26) / 100);
+    if (ph > 0) fb.fillRect(x, 78 - ph, 2, ph, th.pwrBg);
+    if ((i & 1) === 0) fb.fillRect(x, ySp, 2, 1, COLORS.GRAY);
+
+    const ty = Math.floor(76 - (temp * 58) / 450);
+    const pcol = Math.abs(targetC - temp) <= 3 ? COLORS.GREEN : COLORS.YELLOW;
+    fb.fillRect(x, ty, 2, 2, pcol);
+  }
   return fb;
 }
 
@@ -363,6 +409,7 @@ function main() {
       duty: 55,
       presetActiveIdx: 1,
       vbusStr: '20.0V',
+      watts: 55,
     })],
     ['04_ready_stable.png', renderMain({
       stateLabel: 'READY  ',
@@ -372,9 +419,22 @@ function main() {
       duty: 18,
       presetActiveIdx: 1,
       vbusStr: '20.0V',
+      watts: 18,
     })],
     ['05_settings_menu.png', renderSettingsMenu()],
     ['06_fault_low_voltage.png', renderFaultLowVoltage()],
+    ['07_live_graph.png', renderLiveGraph()],
+    ['08_nordic_ice_theme.png', renderMain({
+      stateLabel: 'READY  ',
+      stateColor: COLORS.GREEN,
+      tempC: 330,
+      targetC: 330,
+      duty: 18,
+      presetActiveIdx: 1,
+      vbusStr: '20.0V',
+      watts: 18,
+      theme: THEMES.ice,
+    })],
   ];
 
   for (const [name, fb] of screens) {

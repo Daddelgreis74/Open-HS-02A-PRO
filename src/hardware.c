@@ -117,11 +117,62 @@ void buzzer_init(void)
     TIM2->CTRL1 |= 0x0081U;                              /* ARPEN | CNTEN */
 }
 
-void buzzer_beep(uint16_t ms)
+void buzzer_tone(uint16_t freq_hz, uint16_t ms)
 {
-    TIM2->CCDAT1 = 125U; /* 50% duty at ~4 kHz */
+    if (freq_hz < 1000U) freq_hz = 1000U;
+    if (freq_hz > 6000U) freq_hz = 6000U;
+    uint32_t ar = 1000000U / (uint32_t)freq_hz;
+    TIM2->AR     = ar;
+    TIM2->CCDAT1 = ar >> 1;
+    TIM2->CNT    = 0U;
     delay_ms(ms);
     TIM2->CCDAT1 = 0U;
+    TIM2->AR     = 250U;
+}
+
+void buzzer_beep(uint16_t ms)
+{
+    TIM2->AR     = 250U;
+    TIM2->CCDAT1 = 125U; /* 50% duty at ~4 kHz */
+    TIM2->CNT    = 0U;
+    delay_ms(ms);
+    TIM2->CCDAT1 = 0U;
+}
+
+void buzzer_jingle(uint8_t id)
+{
+    switch (id) {
+    case JINGLE_BOOT:
+        buzzer_tone(2000U, 35U);
+        delay_ms(20U);
+        buzzer_tone(2800U, 45U);
+        break;
+    case JINGLE_READY:
+        buzzer_tone(2400U, 35U);
+        delay_ms(25U);
+        buzzer_tone(3200U, 40U);
+        delay_ms(25U);
+        buzzer_tone(4000U, 65U);
+        break;
+    case JINGLE_BOOST:
+        buzzer_tone(2600U, 30U);
+        delay_ms(20U);
+        buzzer_tone(3600U, 55U);
+        break;
+    case JINGLE_WARN:
+        buzzer_tone(1800U, 70U);
+        delay_ms(50U);
+        buzzer_tone(1300U, 90U);
+        break;
+    case JINGLE_SAVE:
+        buzzer_tone(3000U, 25U);
+        delay_ms(25U);
+        buzzer_tone(3800U, 40U);
+        break;
+    default:
+        buzzer_beep(30U);
+        break;
+    }
 }
 
 void iwdg_init(void)
