@@ -34,6 +34,8 @@ jobs:
           cp README.md build/release_pkg/
           cp docs/HARDWARE_REFERENCE.md build/release_pkg/docs/
           cp docs/REVERSE_ENGINEERING.md build/release_pkg/docs/
+          cp docs/Open-HS-02A-PRO_User_Manual.pdf build/release_pkg/docs/
+          cp docs/Open-HS-02A-PRO_Bedienungsanleitung.pdf build/release_pkg/docs/
           (cd build/release_pkg && zip -r ../Open-HS-02A-PRO.zip .)
           (cd build && sha256sum Open-HS-02A-PRO.zip APP_HS_02A_CUSTOM.bin > SHA256SUMS.txt)
 

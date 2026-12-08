@@ -55,6 +55,15 @@ Open-source bare-metal C firmware for the **FNIRSI HS-02A** smart USB-PD solderi
 
 ---
 
+## User Manuals (PDF)
+
+| English (`Open-HS-02A-PRO_User_Manual.pdf`) | Deutsch (`Open-HS-02A-PRO_Bedienungsanleitung.pdf`) |
+| :---: | :---: |
+| <a href="docs/Open-HS-02A-PRO_User_Manual.pdf"><img src="docs/images/manual_preview_en.png" width="200" alt="Open-HS-02A-PRO User Manual (English PDF)"></a> | <a href="docs/Open-HS-02A-PRO_Bedienungsanleitung.pdf"><img src="docs/images/manual_preview_de.png" width="200" alt="Open-HS-02A-PRO Bedienungsanleitung (German PDF)"></a> |
+| [Download / View English PDF](docs/Open-HS-02A-PRO_User_Manual.pdf) | [Download / View German PDF](docs/Open-HS-02A-PRO_Bedienungsanleitung.pdf) |
+
+---
+
 ## Memory Layout & Hardware Reference
 
 | Region | Address Range | Size | Purpose |
